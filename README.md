@@ -11,8 +11,9 @@ casi duplicados. El corpus seleccionado es 20 Newsgroups.
 - Normalización mínima, tokenización y generación de shingles de palabras.
 - Baseline exacto de Jaccard por umbral, con índice invertido de shingles y
   validación contra fuerza bruta en un subconjunto.
+- MinHash clásico con tamaño de firma y semilla configurables.
 - Pruebas unitarias para la carga, normalización y shingles.
-- MinHash, SuperMinHash, FracMinHash y LSH están pendientes.
+- SuperMinHash, FracMinHash y LSH están pendientes.
 
 ## Requisitos
 
@@ -49,6 +50,15 @@ Los perfiles generados se guardan en `data/profiles/`.
 El baseline escribe sus conteos y pares exactos (CSV) en `data/baselines/`.
 Solo se enumeran pares que comparten al menos un shingle; para umbrales
 positivos esto es exacto, porque un par sin intersección tiene Jaccard cero.
+
+## MinHash
+
+`src/minhash.py` expone `MinHash(num_perm=128, seed=1).signature(shingles)` y
+`estimate_jaccard(signature_a, signature_b)`. Usa fingerprints estables de 64
+bits y una permutación pseudoaleatoria por posición, construida con parámetros
+afines y SplitMix64. Es una aproximación práctica a permutaciones min-wise
+independientes; sus propiedades se validarán experimentalmente antes de
+compararlo con SuperMinHash.
 
 ## Limpieza y shingles actuales
 
