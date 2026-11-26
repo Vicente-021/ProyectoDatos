@@ -1,0 +1,31 @@
+# To-do del proyecto
+
+## Avance
+
+- [x] Cargar y perfilar las versiones `original` y `bydate` de 20 Newsgroups.
+- [x] Definir preprocesamiento inicial y shingles de cinco palabras.
+- [x] Construir el baseline exacto de Jaccard para umbrales positivos.
+- [x] Implementar una primera versión de MinHash.
+- [x] Validar MinHash en 48 combinaciones sintéticas (1.000 semillas cada una),
+      con uniones de 10 a 500 elementos, Jaccard 0,2/0,5/0,8 y firmas de
+      32/64/128/256.
+- [x] Revisar la familia de hashes: conservarla como aproximación práctica;
+      documentar que no tiene garantía formal de min-wise independence.
+- [x] Hacer un piloto MinHash en pares reales del baseline: 40 pares por versión,
+      30 semillas y firmas de 32 a 256 posiciones.
+- [ ] Implementar SuperMinHash con una interfaz compatible con MinHash.
+- [ ] Comparar MinHash y SuperMinHash en precisión y tiempo con el mismo conjunto
+      de experimentos.
+- [ ] Preparar la presentación de avance (máximo 8 minutos) con resultados.
+
+## Entrega final
+
+- [ ] Implementar LSH por bandas y calibrar sus parámetros.
+- [ ] Evaluar calidad, tiempo, memoria y escalabilidad del pipeline.
+- [ ] Realizar análisis crítico y completar informe y repositorio.
+
+## Cambio de alcance
+
+- FracMinHash queda excluido por retroalimentación de la profesora.
+- Prioridad: resemblance/Jaccard con MinHash y SuperMinHash; LSH se evalúa en
+  la entrega final.

@@ -1,0 +1,23 @@
+{
+  "seed": 2026,
+  "trials": 1000,
+  "union_sizes": [
+    10,
+    50,
+    200,
+    500
+  ],
+  "target_jaccards": [
+    "0.2",
+    "0.5",
+    "0.8"
+  ],
+  "signature_sizes": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "output_csv": "data/minhash_validation/expanded_union_sweep.csv",
+  "interpretation": "Exploratory validation of the current pseudo-random hash family; not a proof of min-wise independence."
+}

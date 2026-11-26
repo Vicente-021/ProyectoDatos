@@ -1,6 +1,7 @@
 import unittest
 
 from src.minhash import MinHash, estimate_jaccard
+from src.validate_minhash import make_set_pair, validate_minhash
 
 
 class MinHashTests(unittest.TestCase):
@@ -36,6 +37,22 @@ class MinHashTests(unittest.TestCase):
             estimate_jaccard((1, 2), (1,))
         with self.assertRaises(ValueError):
             estimate_jaccard((), ())
+
+    def test_synthetic_validation_builds_known_jaccard_sets(self):
+        set_a, set_b, exact = make_set_pair(20, "0.5")
+        self.assertEqual(len(set_a | set_b), 20)
+        self.assertEqual(exact, 0.5)
+
+        rows = validate_minhash(
+            trials=10,
+            union_sizes=(20,),
+            target_jaccards=("0.5",),
+            signature_sizes=(8,),
+            seed=4,
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["exact_jaccard"], 0.5)
+        self.assertGreaterEqual(rows[0]["variance"], 0)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 # Detección de documentos casi duplicados
 
 Proyecto de Análisis de Grandes Volúmenes de Datos. Compara firmas MinHash y
-SuperMinHash, con una extensión a FracMinHash y LSH, para detectar documentos
-casi duplicados. El corpus seleccionado es 20 Newsgroups.
+SuperMinHash con LSH para detectar documentos casi duplicados. El corpus
+seleccionado es 20 Newsgroups.
 
 ## Estado actual
 
@@ -12,8 +12,9 @@ casi duplicados. El corpus seleccionado es 20 Newsgroups.
 - Baseline exacto de Jaccard por umbral, con índice invertido de shingles y
   validación contra fuerza bruta en un subconjunto.
 - MinHash clásico con tamaño de firma y semilla configurables.
+- Lista de tareas del proyecto en `TODO.md`.
 - Pruebas unitarias para la carga, normalización y shingles.
-- SuperMinHash, FracMinHash y LSH están pendientes.
+- SuperMinHash y LSH están pendientes.
 
 ## Requisitos
 
@@ -37,6 +38,12 @@ python3 src/profile_shingling.py --k 5
 # Crear pares ground truth exactos para ambas versiones y varios umbrales
 python3 src/baseline.py --version both --k 5 --thresholds 0.5 0.7 0.9
 
+# Validar sesgo y varianza de MinHash en conjuntos sintéticos
+python3 src/validate_minhash.py --trials 1000
+
+# Validar MinHash en pares reales del baseline (puede tardar varios minutos)
+python3 src/validate_minhash_real.py --versions bydate original
+
 # Ejecutar las pruebas
 python3 -m unittest discover -s tests -v
 ```
@@ -57,8 +64,24 @@ positivos esto es exacto, porque un par sin intersección tiene Jaccard cero.
 `estimate_jaccard(signature_a, signature_b)`. Usa fingerprints estables de 64
 bits y una permutación pseudoaleatoria por posición, construida con parámetros
 afines y SplitMix64. Es una aproximación práctica a permutaciones min-wise
-independientes; sus propiedades se validarán experimentalmente antes de
-compararlo con SuperMinHash.
+independientes, no una garantía teórica de min-wise independence.
+
+`src/validate_minhash.py` compara las estimaciones con Jaccard exacto en 48
+combinaciones: uniones de 10, 50, 200 y 500 elementos; Jaccard 0,2, 0,5 y 0,8;
+y firmas de 32, 64, 128 y 256 posiciones. Con 1.000 repeticiones por caso, el
+sesgo absoluto máximo fue 0,005 y la razón entre varianza observada y teórica
+estuvo entre 0,920 y 1,101. No aparece una desviación sistemática en esta
+muestra, pero el hash pseudoaleatorio no tiene una garantía formal de
+min-wise independence.
+
+El piloto con pares reales del baseline usó 40 pares por versión y 30 semillas;
+el sesgo medio estuvo entre -0,0041 y -0,0003 y el error disminuyó al aumentar
+el tamaño de firma. Ambos experimentos son evidencia empírica, no una prueba
+formal. Los resultados están en `data/minhash_validation/`.
+
+`src/validate_minhash_real.py` toma pares positivos de los CSV del baseline,
+agrega pares aleatorios con Jaccard menor que 0,5 y compara las estimaciones
+para distintos tamaños de firma y semillas.
 
 ## Limpieza y shingles actuales
 

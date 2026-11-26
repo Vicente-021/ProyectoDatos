@@ -1,0 +1,20 @@
+{
+  "seed": 2026,
+  "trials": 100,
+  "union_sizes": [
+    30,
+    100
+  ],
+  "target_jaccards": [
+    "0.2",
+    "0.5",
+    "0.8"
+  ],
+  "signature_sizes": [
+    32,
+    64,
+    128
+  ],
+  "output_csv": "/home/vicente/Documents/U/datos/proyecto/data/minhash_validation/pilot.csv",
+  "interpretation": "Exploratory validation of the current pseudo-random hash family; not a proof of min-wise independence."
+}
