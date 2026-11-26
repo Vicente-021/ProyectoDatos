@@ -12,6 +12,11 @@ import hashlib
 import random
 from collections.abc import Iterable, Sequence
 
+if __package__:
+    from .sketch import Signature, estimate_jaccard, shingle_fingerprint
+else:  # allows: python3 src/minhash.py
+    from sketch import Signature, estimate_jaccard, shingle_fingerprint
+
 
 MASK64 = (1 << 64) - 1
 SPLITMIX_GAMMA = 0x9E3779B97F4A7C15
@@ -25,17 +30,6 @@ def _splitmix64(value: int) -> int:
     value = ((value ^ (value >> 30)) * SPLITMIX_MUL1) & MASK64
     value = ((value ^ (value >> 27)) * SPLITMIX_MUL2) & MASK64
     return (value ^ (value >> 31)) & MASK64
-
-
-def _shingle_fingerprint(shingle: Sequence[str]) -> int:
-    """Stable 64-bit fingerprint; NUL separators are safe for word tokens."""
-    encoded = "\0".join(shingle).encode("utf-8")
-    digest = hashlib.blake2b(
-        encoded,
-        digest_size=8,
-        person=b"doc-minhash-v1",
-    ).digest()
-    return int.from_bytes(digest, byteorder="big")
 
 
 def _derive_row_parameters(seed: int, num_perm: int) -> tuple[tuple[int, int], ...]:
@@ -64,14 +58,14 @@ class MinHash:
         self.seed = seed
         self._row_parameters = _derive_row_parameters(seed, num_perm)
 
-    def signature(self, shingles: Iterable[Sequence[str]]) -> tuple[int, ...]:
+    def signature(self, shingles: Iterable[Sequence[str]]) -> Signature:
         """Return the minimum hash value in each of the m signature positions."""
         minima = [MASK64] * self.num_perm
         found = False
 
         for shingle in shingles:
             found = True
-            fingerprint = _shingle_fingerprint(shingle)
+            fingerprint = shingle_fingerprint(shingle)
             for row, (multiplier, offset) in enumerate(self._row_parameters):
                 affine_value = (fingerprint * multiplier + offset) & MASK64
                 value = _splitmix64(affine_value)
@@ -81,15 +75,3 @@ class MinHash:
         if not found:
             raise ValueError("MinHash no está definido para un conjunto vacío")
         return tuple(minima)
-
-
-def estimate_jaccard(
-    signature_a: Sequence[int], signature_b: Sequence[int]
-) -> float:
-    """Estimate Jaccard as the fraction of matching signature positions."""
-    if len(signature_a) != len(signature_b):
-        raise ValueError("Las firmas deben tener el mismo tamaño")
-    if not signature_a:
-        raise ValueError("Las firmas no pueden estar vacías")
-    matches = sum(value_a == value_b for value_a, value_b in zip(signature_a, signature_b))
-    return matches / len(signature_a)

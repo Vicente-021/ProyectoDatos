@@ -12,9 +12,10 @@ seleccionado es 20 Newsgroups.
 - Baseline exacto de Jaccard por umbral, con índice invertido de shingles y
   validación contra fuerza bruta en un subconjunto.
 - MinHash clásico con tamaño de firma y semilla configurables.
+- SuperMinHash (Algoritmo 4 de Ertl, 2017) con corte temprano.
 - Lista de tareas del proyecto en `TODO.md`.
-- Pruebas unitarias para la carga, normalización y shingles.
-- SuperMinHash y LSH están pendientes.
+- Pruebas unitarias para carga, normalización, shingles y ambos sketches.
+- La comparación amplia de precisión/tiempo y LSH por bandas están pendientes.
 
 ## Requisitos
 
@@ -82,6 +83,15 @@ formal. Los resultados están en `data/minhash_validation/`.
 `src/validate_minhash_real.py` toma pares positivos de los CSV del baseline,
 agrega pares aleatorios con Jaccard menor que 0,5 y compara las estimaciones
 para distintos tamaños de firma y semillas.
+
+## SuperMinHash
+
+`src/superminhash.py` implementa la firma con Fisher--Yates parcial,
+inicialización diferida de la permutación y corte temprano mediante histograma.
+Usa la misma interfaz `signature(shingles)` y el estimador compartido en
+`src/sketch.py`. Una comprobación sintética inicial (2.000 semillas, unión 30,
+Jaccard 0,5, firma de tamaño 64) dio una razón de varianzas SuperMinHash/MinHash
+de 0,491; falta la comparación completa en distintos tamaños y datos reales.
 
 ## Limpieza y shingles actuales
 

@@ -13,9 +13,12 @@
       documentar que no tiene garantía formal de min-wise independence.
 - [x] Hacer un piloto MinHash en pares reales del baseline: 40 pares por versión,
       30 semillas y firmas de 32 a 256 posiciones.
-- [ ] Implementar SuperMinHash con una interfaz compatible con MinHash.
+- [x] Implementar SuperMinHash Algoritmo 4 con una interfaz compatible con
+      MinHash y pruebas unitarias básicas.
+- [x] Comprobación sintética inicial: 2.000 semillas, Jaccard 0,5, unión 30,
+      m=64; varianza SuperMinHash/MinHash = 0,491.
 - [ ] Comparar MinHash y SuperMinHash en precisión y tiempo con el mismo conjunto
-      de experimentos.
+      amplio de experimentos sintéticos y pares reales.
 - [ ] Preparar la presentación de avance (máximo 8 minutos) con resultados.
 
 ## Entrega final
