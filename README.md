@@ -15,7 +15,8 @@ seleccionado es 20 Newsgroups.
 - SuperMinHash (Algoritmo 4 de Ertl, 2017) con corte temprano.
 - Lista de tareas del proyecto en `TODO.md`.
 - Pruebas unitarias para carga, normalización, shingles y ambos sketches.
-- La comparación amplia de precisión/tiempo y LSH por bandas están pendientes.
+- La comparación sintética de precisión está hecha; faltan tiempos controlados,
+  validación real de SuperMinHash y LSH por bandas.
 
 ## Requisitos
 
@@ -44,6 +45,9 @@ python3 src/validate_minhash.py --trials 1000
 
 # Validar MinHash en pares reales del baseline (puede tardar varios minutos)
 python3 src/validate_minhash_real.py --versions bydate original
+
+# Comparar precisión MinHash/SuperMinHash en los mismos casos sintéticos
+python3 src/validate_superminhash.py --trials 1000
 
 # Ejecutar las pruebas
 python3 -m unittest discover -s tests -v
@@ -89,9 +93,12 @@ para distintos tamaños de firma y semillas.
 `src/superminhash.py` implementa la firma con Fisher--Yates parcial,
 inicialización diferida de la permutación y corte temprano mediante histograma.
 Usa la misma interfaz `signature(shingles)` y el estimador compartido en
-`src/sketch.py`. Una comprobación sintética inicial (2.000 semillas, unión 30,
-Jaccard 0,5, firma de tamaño 64) dio una razón de varianzas SuperMinHash/MinHash
-de 0,491; falta la comparación completa en distintos tamaños y datos reales.
+`src/sketch.py`. En 48 casos sintéticos compartidos y 1.000 semillas por caso,
+la razón de varianzas empíricas SuperMinHash/MinHash estuvo entre 0,437 y 0,982.
+Para uniones menores que el tamaño de firma, su promedio fue 0,50; la ventaja se
+redujo cuando la unión superó ampliamente la firma. El resultado concuerda con
+la tendencia del paper; faltan pruebas con pares reales y una comparación de
+tiempos controlada. Resultados: `data/minhash_validation/minhash_vs_superminhash.csv`.
 
 ## Limpieza y shingles actuales
 

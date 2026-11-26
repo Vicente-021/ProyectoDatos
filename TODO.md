@@ -17,8 +17,10 @@
       MinHash y pruebas unitarias básicas.
 - [x] Comprobación sintética inicial: 2.000 semillas, Jaccard 0,5, unión 30,
       m=64; varianza SuperMinHash/MinHash = 0,491.
-- [ ] Comparar MinHash y SuperMinHash en precisión y tiempo con el mismo conjunto
-      amplio de experimentos sintéticos y pares reales.
+- [x] Comparar precisión de MinHash y SuperMinHash en 48 casos sintéticos
+      compartidos, con 1.000 semillas por caso.
+- [ ] Comparar tiempos de construcción de firma de forma controlada.
+- [ ] Validar SuperMinHash en pares reales de 20 Newsgroups.
 - [ ] Preparar la presentación de avance (máximo 8 minutos) con resultados.
 
 ## Entrega final

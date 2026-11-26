@@ -1,0 +1,14 @@
+{
+  "cases": 48,
+  "mean_absolute_bias_superminhash": 0.000891438802083319,
+  "mean_absolute_bias_minhash": 0.0012751464843749917,
+  "super_to_minhash_empirical_variance_ratio_range": [
+    0.4373428382337763,
+    0.9821258955029198
+  ],
+  "super_to_theoretical_variance_ratio_range": [
+    0.9369275985415341,
+    1.1245460242166023
+  ],
+  "note": "MinHash reference results come from the matching synthetic sweep. SuperMinHash uses the same cases and seed sequence; this is an empirical comparison, not a proof of the paper's assumptions."
+}
