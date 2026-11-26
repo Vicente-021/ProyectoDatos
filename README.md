@@ -15,8 +15,9 @@ seleccionado es 20 Newsgroups.
 - SuperMinHash (Algoritmo 4 de Ertl, 2017) con corte temprano.
 - Lista de tareas del proyecto en `TODO.md`.
 - Pruebas unitarias para carga, normalización, shingles y ambos sketches.
-- La comparación sintética de precisión está hecha; faltan tiempos controlados,
-  validación real de SuperMinHash y LSH por bandas.
+- Comparación preliminar de precisión y tiempo en datos sintéticos y en una
+  muestra real de ambas versiones.
+- LSH por bandas y evaluación end-to-end pendientes.
 
 ## Requisitos
 
@@ -48,6 +49,9 @@ python3 src/validate_minhash_real.py --versions bydate original
 
 # Comparar precisión MinHash/SuperMinHash en los mismos casos sintéticos
 python3 src/validate_superminhash.py --trials 1000
+
+# Comparar ambas firmas en pares reales y medir tiempo de construcción
+python3 src/compare_sketches_real.py --versions bydate original
 
 # Ejecutar las pruebas
 python3 -m unittest discover -s tests -v
@@ -97,8 +101,15 @@ Usa la misma interfaz `signature(shingles)` y el estimador compartido en
 la razón de varianzas empíricas SuperMinHash/MinHash estuvo entre 0,437 y 0,982.
 Para uniones menores que el tamaño de firma, su promedio fue 0,50; la ventaja se
 redujo cuando la unión superó ampliamente la firma. El resultado concuerda con
-la tendencia del paper; faltan pruebas con pares reales y una comparación de
-tiempos controlada. Resultados: `data/minhash_validation/minhash_vs_superminhash.csv`.
+la tendencia del paper. Resultados sintéticos:
+`data/minhash_validation/minhash_vs_superminhash.csv`.
+
+La comparación real usa 40 pares por versión (positivos estratificados por
+Jaccard y pares aleatorios bajo 0,5), 30 semillas y tamaños de firma 32, 64,
+128 y 256. El tiempo mide solo la construcción de firmas sobre los shingles
+precalculados, en 79 documentos `bydate` y 80 `original`, con tres repeticiones.
+SuperMinHash tuvo menor varianza en la muestra; la MAE no mejoró en todos los
+casos. Los tiempos y errores están en `data/minhash_validation/real_sketch_*`.
 
 ## Limpieza y shingles actuales
 

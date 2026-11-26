@@ -19,14 +19,16 @@
       m=64; varianza SuperMinHash/MinHash = 0,491.
 - [x] Comparar precisión de MinHash y SuperMinHash en 48 casos sintéticos
       compartidos, con 1.000 semillas por caso.
-- [ ] Comparar tiempos de construcción de firma de forma controlada.
-- [ ] Validar SuperMinHash en pares reales de 20 Newsgroups.
+- [x] Comparar precisión y tiempo en las mismas muestras reales: 40 pares por
+      versión, 30 semillas y 3 repeticiones de tiempo por tamaño de firma.
 - [ ] Preparar la presentación de avance (máximo 8 minutos) con resultados.
 
 ## Entrega final
 
 - [ ] Implementar LSH por bandas y calibrar sus parámetros.
 - [ ] Evaluar calidad, tiempo, memoria y escalabilidad del pipeline.
+- [ ] Ampliar la comparación real MinHash/SuperMinHash y documentar variabilidad
+      en muestras más grandes.
 - [ ] Realizar análisis crítico y completar informe y repositorio.
 
 ## Cambio de alcance
