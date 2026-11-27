@@ -12,17 +12,10 @@ descarga de los datos hasta la generación de sus tablas de resultados.
 ## 1. Requisitos y preparación
 
 - Python 3.10 o posterior.
-- No se requieren paquetes externos de Python; los scripts usan la biblioteca
-  estándar.
 - Conexión a Internet para descargar 20 Newsgroups si los archivos no están en
   caché.
 - Ejecutar los comandos desde la raíz del repositorio.
 
-Comprueba la versión:
-
-```bash
-python3 --version
-```
 
 Los experimentos usan semillas fijas para que las muestras y las secuencias
 aleatorias sean reproducibles. Las entradas de 20 Newsgroups se descargan como
@@ -39,17 +32,6 @@ contiene cada una:
 ```bash
 python3 src/loader.py --version both
 ```
-
-El cargador conserva el texto sin preprocesar. Los perfiles siguientes son
-opcionales; sirven para revisar el corpus y la representación antes de correr
-los experimentos:
-
-```bash
-python3 src/profile_data.py
-python3 src/profile_shingling.py --k 5
-```
-
-Los perfiles JSON se escriben en `data/profiles/`.
 
 ## 3. Generar el baseline exacto para 20 Newsgroups
 
@@ -73,8 +55,9 @@ reales.
 
 Se crean pares de conjuntos con Jaccard conocido y se compara la estimación de
 MinHash con ese valor exacto. El siguiente comando reproduce el barrido usado
-para contrastar MinHash y SuperMinHash: 4 tamaños de unión, 3 similitudes y 4
-tamaños de firma, es decir, 48 casos con 1.000 repeticiones cada uno.
+para contrastar MinHash y SuperMinHash: 4 tamaños de unión (shingles en común), 3 similitudes (Jaccard) y 4
+tamaños de firma (m = 32, 64, 128 y 256), es decir, 48 casos con 1.000 repeticiones cada uno, cada una con una semilla distinta
+en el codigo es 2026 + t con t incremental hasta 1000 entonces llegamos a 3025.
 
 ```bash
 python3 src/validate_minhash.py \
@@ -112,11 +95,6 @@ python3 src/validate_superminhash.py \
 Se generan `minhash_vs_superminhash.csv` y `minhash_vs_superminhash.json`.
 El resumen informa, entre otras cosas, la razón de varianza empírica
 SuperMinHash/MinHash y la comparación con el factor teórico de Ertl.
-
-La implementación de MinHash deriva permutaciones pseudoaleatorias de 64 bits
-con una semilla fija. Es una aproximación práctica a hashes min-wise
-independientes, no una garantía formal de independencia; la validación es
-empírica.
 
 ## 6. Experimentos con pares reales
 
