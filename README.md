@@ -100,7 +100,7 @@ SuperMinHash/MinHash y la comparación con el factor teórico de Ertl.
 
 ### 6.1 Evaluar MinHash en pares reales
 
-El script toma pares del baseline estratificados por Jaccard (0,5–0,7,
+El script toma pares del baseline estratificados por Jaccard (0,5–0,7;
 0,7–0,9 y 0,9–1,0) y añade pares aleatorios con Jaccard menor que 0,5. Por
 defecto toma hasta 10 pares por estrato positivo y 10 pares aleatorios para
 cada versión; evalúa firmas de 32, 64, 128 y 256 posiciones en 30 semillas.
@@ -203,14 +203,6 @@ anteriores. Para conservar una ejecución, copia primero sus archivos o usa las
 opciones `--output` / `--output-dir` de cada script para elegir otra ruta.
 
 ## 9. Interpretar y consultar resultados
-
-- **Sesgo:** diferencia entre la estimación promedio y el Jaccard exacto.
-- **Varianza:** dispersión de las estimaciones entre semillas; menor varianza
-  implica estimaciones más estables.
-- **MAE:** error absoluto medio frente al Jaccard exacto.
-- **RMSE:** raíz del error cuadrático medio; penaliza más los errores grandes.
-- **Tiempo:** reporta el costo de esta implementación en la máquina usada; no
-  debe interpretarse como una comparación universal de velocidad.
 
 Los CSV contienen resultados detallados para análisis adicional. Los JSON
 registran resúmenes y parámetros del experimento. Las muestras reales son
