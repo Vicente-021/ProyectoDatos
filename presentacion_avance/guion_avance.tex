@@ -1,0 +1,183 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage{amsmath}
+
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Guion de presentación de avance}
+\rhead{20 Newsgroups · MinHash}
+\cfoot{\thepage}
+
+\title{Guion oral\\\large Presentación de avance del proyecto}
+\author{Vicente Hernández \and Vicente Wiederhold}
+\date{Análisis de Grandes Volúmenes de Datos}
+
+\begin{document}
+\maketitle
+\vspace{-1.4em}
+
+\begin{center}
+\begin{tabular}{clc}
+\toprule
+\textbf{Diapositiva} & \textbf{Tema} & \textbf{Tiempo} \\
+\midrule
+1 & Título & 0:20 \\
+2 & Problema y objetivo & 0:50 \\
+3 & Método y estado del pipeline & 0:40 \\
+4 & Datos & 0:55 \\
+5 & Baseline exacto & 1:00 \\
+6 & Validación sintética & 1:20 \\
+7 & Pares reales: error y tiempo & 1:50 \\
+8 & Avance y siguientes pasos & 0:55 \\
+\midrule
+ & \textbf{Total aproximado} & \textbf{7:50} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textit{Los tiempos son orientativos. Hablen con calma y destaquen las tendencias,
+sin leer todas las celdas de las tablas.}
+
+\section*{1. Título — 0:20}
+
+\begin{quote}
+Buenos días. Somos Vicente Hernández y Vicente Wiederhold. Presentaremos el
+avance de nuestro proyecto sobre detección de documentos casi duplicados,
+comparando MinHash y SuperMinHash. Ya cargamos y perfilamos dos versiones de
+20 Newsgroups, generamos shingles y construimos un baseline exacto de similitud.
+Hoy mostraremos esos resultados y qué falta para completar el proyecto.
+\end{quote}
+
+\section*{2. Problema y objetivo — 0:50}
+
+\begin{quote}
+En una colección grande puede aparecer el mismo contenido varias veces; por
+ejemplo, una noticia copiada por distintos medios con pequeñas modificaciones.
+Queremos encontrar pares de documentos que compartan gran parte de su contenido.
+
+Para medir el parecido, representamos cada documento mediante un conjunto de
+fragmentos de palabras y usamos la similitud de Jaccard: el número de fragmentos
+compartidos dividido por el número de fragmentos distintos entre ambos documentos.
+
+Comparar todos los pares se vuelve costoso: con unos veinte mil documentos hay
+cerca de doscientos millones de pares posibles. Nuestro objetivo es estudiar
+firmas compactas que aproximen esa similitud y reduzcan el trabajo necesario.
+\end{quote}
+
+\section*{3. Método y estado del pipeline — 0:40}
+
+\begin{quote}
+El flujo comienza limpiando y normalizando el texto. Después generamos shingles
+de cinco palabras: fragmentos consecutivos de cinco tokens.
+
+Con esos conjuntos construimos las firmas MinHash y SuperMinHash. También
+calculamos Jaccard exacto como referencia. En el diagrama aparece LSH, o hashing
+sensible a la localidad, como la etapa futura que propondrá pares candidatos
+sin examinarlos todos. Todavía no lo implementamos; por eso aún no presentamos
+métricas de detección end-to-end, como recall.
+\end{quote}
+
+\section*{4. Datos: dos versiones de 20 Newsgroups — 0:55}
+
+\begin{quote}
+Usamos dos versiones del corpus. La versión original contiene 19.997 mensajes
+y no trae una partición fija de entrenamiento y prueba. La versión bydate
+contiene 18.846 mensajes, separados temporalmente en entrenamiento y prueba,
+pero la fuente indica que excluye mensajes cruzados.
+
+Aplicamos una normalización común y contamos coincidencias exactas del cuerpo
+del mensaje: encontramos 617 grupos en la versión original y 61 en bydate. Esto
+confirma que las versiones difieren en la cantidad de coincidencias, pero no
+podemos atribuir toda la diferencia únicamente a los duplicados: también
+cambian las cabeceras y la partición.
+
+Los shingles de cinco palabras producen una mediana de aproximadamente 145 a
+147 shingles distintos por documento.
+\end{quote}
+
+\section*{5. Baseline exacto — 1:00}
+
+\begin{quote}
+Construimos el baseline calculando Jaccard exacto. Para no almacenar una matriz
+de cientos de millones de comparaciones, usamos un índice invertido: para
+umbrales positivos, dos documentos sin shingles en común tienen Jaccard cero
+y no pueden superar el umbral. Así encontramos los pares que sí podrían
+calificar y calculamos su similitud exacta.
+
+Con un umbral de 0,7 encontramos 567 pares en bydate y 1.308 en la versión
+original. Con 0,9, encontramos 145 y 816, respectivamente.
+
+Estos pares son el ground truth algorítmico para nuestra representación:
+dependen de cómo limpiamos el texto, de los shingles y del umbral. No son
+etiquetas humanas de duplicidad semántica.
+\end{quote}
+
+\section*{6. Validación sintética: precisión — 1:20}
+
+\begin{quote}
+Para comprobar cómo se comportan las firmas, generamos conjuntos sintéticos con
+una similitud de Jaccard conocida. Probamos 48 combinaciones: cuatro tamaños de
+unión, tres similitudes y cuatro tamaños de firma, con mil semillas por
+combinación.
+
+El sesgo absoluto máximo observado para MinHash fue 0,005, y la varianza medida
+estuvo cerca de la predicción teórica. Para SuperMinHash comparamos la varianza
+con la de MinHash. Cuando la unión era menor que el tamaño de firma, SuperMinHash
+tuvo aproximadamente la mitad de varianza. Cuando la unión era mucho mayor, la
+ventaja disminuía.
+
+Esto coincide con la tendencia descrita por Ertl, pero sigue siendo evidencia
+experimental para nuestra implementación; no demuestra una garantía teórica
+para nuestra familia pseudoaleatoria de hashes.
+\end{quote}
+
+\section*{7. Pares reales: error y tiempo — 1:50}
+
+\begin{quote}
+También probamos pares reales del baseline. Por cada versión elegimos cuarenta
+pares: treinta con similitud alta, estratificados en distintos rangos, y diez
+pares aleatorios por debajo de 0,5. Repetimos cada estimación con treinta semillas.
+
+La tabla muestra resultados para firmas de 256 posiciones. En bydate, el error
+absoluto medio —la diferencia absoluta promedio entre la estimación y Jaccard
+exacto— bajó de 0,0028 con MinHash a 0,0016 con SuperMinHash. En la versión
+original, en cambio, fue 0,0016 con MinHash y 0,0020 con SuperMinHash. Por eso
+no afirmamos que SuperMinHash tenga menor error en todos los casos; la muestra
+es pequeña.
+
+En el tiempo de construcción, SuperMinHash fue más rápido en estas pruebas:
+aproximadamente 11,5 milisegundos por documento frente a 89 en bydate, y 6,7
+frente a 90 en la versión original.
+
+Medimos solo la creación de firmas sobre shingles ya preparados, con tres
+repeticiones. Excluimos la descarga y el preprocesamiento; estos valores no
+representan todavía el tiempo del pipeline completo.
+\end{quote}
+
+\section*{8. Avance y siguientes pasos — 0:55}
+
+\begin{quote}
+Respecto de nuestra planificación, ya completamos la carga y el perfilado de
+datos, la generación de shingles, el baseline exacto y las implementaciones
+iniciales de MinHash y SuperMinHash con una interfaz común. Las veinte pruebas
+automatizadas pasan, y tenemos validaciones sintéticas y una comparación
+preliminar con pares reales.
+
+La siguiente etapa será implementar LSH por bandas y calibrar sus parámetros.
+Luego evaluaremos precisión, recall y F1 —precisión, cobertura y su combinación—,
+además de la reducción de candidatos, el tiempo y la escalabilidad.
+
+Según la retroalimentación de la profesora, FracMinHash queda fuera del alcance.
+También ampliaremos la muestra real antes de sacar conclusiones definitivas.
+Muchas gracias.
+\end{quote}
+
+\end{document}

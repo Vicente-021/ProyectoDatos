@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 import unicodedata
 
-
 HEADER_FIELD_RE = re.compile(r"^([a-z][a-z0-9_-]*):\s*")
 COMMON_HEADER_NAMES = {
     "from",

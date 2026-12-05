@@ -8,7 +8,6 @@ práctica y se valida empíricamente en los experimentos del proyecto.
 
 from __future__ import annotations
 
-import hashlib
 import random
 from collections.abc import Iterable, Sequence
 

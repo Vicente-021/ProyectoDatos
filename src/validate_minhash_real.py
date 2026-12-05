@@ -8,7 +8,6 @@ import json
 import random
 import statistics
 from collections import defaultdict
-from fractions import Fraction
 from pathlib import Path
 
 if __package__:

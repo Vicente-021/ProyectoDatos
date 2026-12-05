@@ -6,7 +6,6 @@ import hashlib
 from collections.abc import Iterable, Sequence
 from typing import Protocol, TypeAlias
 
-
 SignatureValue: TypeAlias = int | float
 Signature: TypeAlias = tuple[SignatureValue, ...]
 Shingle: TypeAlias = Sequence[str]

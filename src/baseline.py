@@ -15,11 +15,10 @@ import sqlite3
 import tempfile
 import time
 from array import array
-from collections import defaultdict
+from collections.abc import Iterable
 from fractions import Fraction
 from itertools import combinations
 from pathlib import Path
-from typing import Iterable
 
 if __package__:
     from .loader import DATASETS, Document, load_20newsgroups

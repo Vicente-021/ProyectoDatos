@@ -1,0 +1,25 @@
+
+PIPELINE:
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+el indice invertido se usa para descartar muchos shingles que no generan pares -> si un shingle tiene en su lista de archivos solo uno entonces no se genera ningun para a comparar. Para un par de archivos A y B se calcula "shared" que es la cantidad de shingles que los contienen a ambos en su lista, la union que queda como |A| + |B| - shared y jaccard que es shared/union.
+EN ESTE CORPUS es barato y nos sirve para comparar que este funcionando bien minhash y superminhash.
+
+
+Pruebas sinteticas:
+    parametros:
+        union: shingles compartidos por el par
+ 
+ 

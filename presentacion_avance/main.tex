@@ -1,0 +1,253 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta,positioning}
+\pgfplotsset{compat=1.18}
+
+\title[Avance: near-duplicates]{Detección de documentos casi duplicados}
+\subtitle{Avance del proyecto: MinHash y SuperMinHash}
+\author[V. Hernández \and V. Wiederhold]{Vicente Hernández \and Vicente Wiederhold}
+\institute{Análisis de Grandes Volúmenes de Datos}
+\date{\today}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.64\paperwidth,ht=2.5ex,dp=1ex,leftskip=1em]{author in head/foot}%
+      \usebeamerfont{author in head/foot}Análisis de Grandes Volúmenes de Datos%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.36\paperwidth,ht=2.5ex,dp=1ex,rightskip=1em,right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertshortdate{}\hspace{2em}\insertframenumber/\inserttotalframenumber%
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \vspace{-0.4em}
+  \begin{center}
+    \scriptsize Repositorio:
+    \href{https://github.com/Vicente-021/ProyectoDatos}
+      {\texttt{github.com/Vicente-021/ProyectoDatos}}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Problema y objetivo}
+  \begin{block}{Problema}
+    Encontrar pares de documentos casi duplicados en una colección grande,
+    sin comparar exhaustivamente todos los pares.
+  \end{block}
+  \begin{itemize}
+    \item Representamos cada documento como un conjunto de shingles de palabras.
+    \item La similitud de Jaccard mide la fracción de shingles compartidos:
+          $J(A,B)=|A\cap B|/|A\cup B|$.
+    \item Con unos 20.000 documentos hay cerca de \textbf{200 millones de pares}
+          posibles.
+  \end{itemize}
+  \vfill
+  \centering
+  \textbf{Objetivo:} comparar firmas MinHash y SuperMinHash, contrastándolas con
+  Jaccard exacto.
+  \vspace{0.4em}
+
+  \scriptsize Motivación: deduplicación de corpus web y datos de entrenamiento
+  (Broder, 1997; Lee et al., ACL 2022).
+\end{frame}
+
+\begin{frame}{Método y estado del pipeline}
+  \centering
+  \begin{tikzpicture}[
+      node distance=5mm,
+      box/.style={draw, rounded corners, align=center, font=\small,
+                  inner sep=5pt, minimum height=8mm, text width=4.3cm},
+      >=Stealth
+    ]
+    \node[box, fill=blue!10] (docs) {Documentos de 20 Newsgroups};
+    \node[box, fill=blue!10, right=of docs] (clean) {Normalización\\y shingles de 5 palabras};
+    \node[box, fill=green!15, right=of clean] (sketch)
+        {Firmas\\MinHash / SuperMinHash};
+    \node[box, fill=orange!20, below=of sketch] (lsh)
+        {LSH por bandas (hashing sensible a la localidad)\\(siguiente etapa)};
+    \node[box, fill=red!12, below=of clean] (exact) {Baseline exacto\\Jaccard};
+    \draw[->] (docs) -- (clean);
+    \draw[->] (clean) -- (sketch);
+    \draw[->] (sketch) -- (lsh);
+    \draw[->] (clean) -- (exact);
+  \end{tikzpicture}
+  \vfill
+  \begin{itemize}
+    \item El baseline exacto proporciona pares de referencia para umbrales de Jaccard.
+    \item LSH aún no está implementado; por eso todavía no reportamos recall end-to-end.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Datos: dos versiones de 20 Newsgroups}
+  \small
+  \begin{center}
+    \begin{tabular}{lrrrl}
+      \toprule
+      \textbf{Versión} & \textbf{Docs.} & \textbf{Train/Test} &
+      \textbf{Cuerpo idéntico} & \textbf{Observación}\\
+      \midrule
+      Original & 19.997 & No hay split fijo & 617 grupos / 735 pares &
+      conserva más cruces\\
+      Bydate & 18.846 & 11.314 / 7.532 & 61 grupos / 70 pares &
+      excluye cruces\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vfill
+  \begin{itemize}
+    \item Se aplicó una normalización mínima común para contar coincidencias
+          exactas de cuerpo.
+    \item Las versiones también difieren en cabeceras y partición temporal;
+          la diferencia no se atribuye solo a duplicados.
+    \item Corpus descargados desde los repositorios de 20 Newsgroups / scikit-learn.
+  \end{itemize}
+  \vfill
+  \scriptsize Perfil: mediana de 145 shingles distintos/documento en bydate y 147
+  en original, tras limpieza y con $k=5$. Fuentes:
+  \href{https://people.csail.mit.edu/jrennie/20Newsgroups/}{20 Newsgroups} y
+  \href{https://figshare.com/articles/dataset/20news-bydate_tar_gz/3829962}{Figshare}.
+\end{frame}
+
+\begin{frame}{Baseline exacto: Jaccard por umbral}
+  \small
+  \begin{center}
+    \begin{tabular}{lrrrr}
+      \toprule
+      \textbf{Versión} & \textbf{Pares posibles} &
+      \textbf{$J\geq0{,}5$} & \textbf{$J\geq0{,}7$} & \textbf{$J\geq0{,}9$}\\
+      \midrule
+      Bydate & 177.576.435 & 1.796 & 567 & 145\\
+      Original & 199.930.006 & 2.799 & 1.308 & 816\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vfill
+  \begin{itemize}
+    \item $k=5$ palabras; shingles repetidos dentro de cada documento se cuentan una vez.
+    \item Índice invertido exacto: evalúa las parejas con al menos un shingle común.
+          Para umbral positivo, las parejas sin intersección tienen $J=0$.
+    \item Resultado: baseline exacto disponible para evaluar las firmas aproximadas.
+  \end{itemize}
+  \vfill
+  \scriptsize Los pares son etiquetas exactas según la representación y el umbral,
+  no anotaciones humanas de duplicidad semántica.
+\end{frame}
+
+\begin{frame}{Validación sintética: precisión}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.51\textwidth}
+      \begin{itemize}
+        \item 48 configuraciones; 1.000 semillas por configuración.
+        \item Uniones de 10, 50, 200 y 500 elementos.
+        \item Jaccard exacto: 0,2; 0,5; 0,8.
+        \item Firmas: 32, 64, 128 y 256 posiciones.
+        \item MinHash: sesgo absoluto máximo 0,005; varianza observada/teórica
+              entre 0,920 y 1,101.
+      \end{itemize}
+      \vspace{0.5em}
+      SuperMinHash comparte interfaz, pero coordina las posiciones y permite
+      cortar iteraciones temprano.
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar,
+          width=\linewidth,
+          height=5.1cm,
+          ymin=0, ymax=1,
+          ylabel={Varianza Super / MinHash},
+          symbolic x coords={smaller,similar,larger},
+          xtick=data,
+          xticklabels={$u<m$,$u\approx m$,$u>2m$},
+          nodes near coords,
+          nodes near coords style={font=\scriptsize},
+          tick label style={font=\scriptsize},
+          label style={font=\scriptsize},
+          bar width=16pt,
+          grid=major,
+          grid style={gray!20},
+        ]
+          \addplot[fill=teal!70] coordinates {
+            (smaller,0.50) (similar,0.595) (larger,0.847)
+          };
+        \end{axis}
+      \end{tikzpicture}
+      \scriptsize Promedio por régimen de tamaño; menor que 1 significa
+      menor varianza empírica de SuperMinHash.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Pares reales: error y tiempo de firma}
+  \small
+  \begin{itemize}
+    \item 40 pares por versión: 30 positivos estratificados por Jaccard y 10
+          pares aleatorios con $J<0{,}5$; 30 semillas.
+    \item Tiempo: construcción de firmas sobre shingles precalculados,
+          3 repeticiones; no incluye carga ni preprocesamiento.
+  \end{itemize}
+  \vspace{0.3em}
+  \begin{center}
+    \begin{tabular}{lrrrr}
+      \toprule
+      & \multicolumn{2}{c}{\textbf{Error absoluto medio ($m=256$)}} &
+        \multicolumn{2}{c}{\textbf{ms/documento}}\\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+      \textbf{Corpus} & \textbf{MinHash} & \textbf{Super} &
+        \textbf{MinHash} & \textbf{Super}\\
+      \midrule
+      Bydate & 0,0028 & 0,0016 & 88,96 & 11,51\\
+      Original & 0,0016 & 0,0020 & 89,95 & 6,74\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vfill
+  \begin{block}{Lectura preliminar}
+    En este muestreo, SuperMinHash fue más rápido y tuvo menor error absoluto
+    medio en bydate, pero no en todos los casos. La muestra es limitada.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Avance y siguientes pasos}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \textbf{Compromisos del avance}
+      \begin{itemize}
+        \item Datos, normalización, shingles y baseline exacto: \textbf{listos}.
+        \item MinHash + SuperMinHash con API común: \textbf{listos}.
+        \item Validación de Jaccard y comparación inicial: \textbf{realizadas}.
+        \item 20 pruebas automatizadas pasan.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{Siguiente etapa / entrega final}
+      \begin{itemize}
+        \item Ampliar muestra real y benchmark de tiempo.
+        \item Implementar LSH por bandas y calibrar parámetros.
+        \item Medir Precision, Recall, F1 y reducción de candidatos.
+        \item Evaluar escalabilidad y analizar resultados.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
+  \scriptsize La familia MinHash actual es pseudoaleatoria y no garantiza min-wise
+  independence; la validación presentada es empírica.
+\end{frame}
+
+\end{document}
