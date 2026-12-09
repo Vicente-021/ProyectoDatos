@@ -1,14 +1,33 @@
-
 PIPELINE:
+
+    1. Loader.py descarga las trazas crudas con todo el checkeo de integridad
+    2. Preprocesamiento
+        2.1 Ahora tiramos una normalizacion con unicode.normalize en modo NFKC
+            
+            2.1.1 Que primero reescribe todo en forma unicode estandar un ejemplo es é que puede ser escrito como
+                    U+00E9 o como la combinación de U+0065 + U+0301.
+            
+            2.1.2 luego como estamos usando el NF!K!C (enfasis en la K) se reemplazan variantes de presentacion
+                    por ejemplo un elevado que aparezca en mini arriba pasa a ser un numero del tipo 2^2
+            
+            2.1.3 En la misma linea casefold() lo deja todo en minusculas, es mas agresivo que lower(), por                            ejemplo se deshace de la S alemana esa y deja ss.
+        
+        2.2 Ahora unificamos los saltos de linea para poder splitear el texto por salto de linea sin problemas,
+            esto es necesario porque en windows es \r\n, en mac \r y en unic \n.
+
+        2.3 luego buscamos la primera linea vacía y usamo la función definida antes para descartar las lineas de                cabecera, la función checkea que haya almenos 2 lineas con el formato clave:valor para verificar q    
+            sea headers.
     
+        2.4 Luego suele haber una firma alfinal del cuerpo con datos del autor, que se elimina buscando una linea               tipica "--"
+        
+        2.5 FINALMENTE la tokenizacion, antes definimos WORD_RE que es una expresion regular "[^\W_]+"
+            2.5.1 [...] buscamos cumplir lo que este dentro del corchete
+            2.5.2 \W es el complemento de \w, por lo tanto coincide con todo lo que NO es letra ni digito
+            2.6.2 ^ esto es negación, por lo que signidica: "un carácter que no es no-palabra y no es _".
 
-
-
-
-
-
-
-
+    3. Ahora el shingling
+    
+        
 
 
 
