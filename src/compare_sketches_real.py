@@ -1,5 +1,3 @@
-"""Compare MinHash and SuperMinHash on the same sampled real-document pairs."""
-
 from __future__ import annotations
 
 import argparse
@@ -124,7 +122,7 @@ def compare_version(
     max_signature_size = max(signature_sizes)
 
     # Accuracy: same sampled document sets, seed sequence, trials, and m values.
-    estimates: dict[tuple[str, int, str], list[float]] = defaultdict(list)
+    estimates: dict[tuple[str, str, int, str], list[float]] = defaultdict(list)
     for trial in range(trials):
         trial_seed = seed + trial
 

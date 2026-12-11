@@ -27,11 +27,22 @@ PIPELINE:
 
     3. Ahora el shingling
     
+        ok, los shingles son ventanas de tamaño k tokens, del texto tokenizado
+        minhash y superminhash estiman jaccard sobre estos shingles para no procesar el texto completo
+
+        aqui usamos shingles de tamaño k = 5 que es lo que se usa normalmente en la literatura
+
+    4. Calcular el gorund truth
         
-
-
-
-
+        Aqui se calcula todo REAL, no se aproxima nada
+        
+        Aqui tenemos los shingles y es mas el jaccard para comparar similitud se calcula asi:
+            J(A,B) = |interseccion(A,B)| / |union(A,B)| 
+            el numero de shingles que pertenecen a ambos partido el numero de shingles 
+    
+    
+    
+    
 
 el indice invertido se usa para descartar muchos shingles que no generan pares -> si un shingle tiene en su lista de archivos solo uno entonces no se genera ningun para a comparar. Para un par de archivos A y B se calcula "shared" que es la cantidad de shingles que los contienen a ambos en su lista, la union que queda como |A| + |B| - shared y jaccard que es shared/union.
 EN ESTE CORPUS es barato y nos sirve para comparar que este funcionando bien minhash y superminhash.
